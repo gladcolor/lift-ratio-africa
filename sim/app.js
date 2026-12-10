@@ -227,8 +227,10 @@
       }
       let graph = null, why = '';
       if ($('distanceModel').value === 'roads') {
-        const area = boxArea(box);
-        const maxArea = S.outlineOn ? 400 : MAX_AREA_KM2;          // city outlines are clipped to 250 km² when built
+        // In outline mode the road file holds only roads near the outline, which is clipped to 250 km² when built, so the
+        // outline's own area is what matters; a long or scattered town can have a bounding box several times larger.
+        const area = S.outlineOn && S.outlineArea > 0 ? S.outlineArea : boxArea(box);
+        const maxArea = S.outlineOn ? 400 : MAX_AREA_KM2;
         if (area > maxArea) why = `The area covers ${area.toFixed(0)} km², more than the ${maxArea} km² this tool can route on roads.`;
         else {
           stopPlay();
@@ -810,6 +812,7 @@
       S.placeKey = placeKey;
       S.outline = F.decodeOutline(st);
       S.outlineClipped = !!st.clipped;                       // outlines over 250 km² are cut to a central square when built
+      S.outlineArea = +st.area_km2 || 0;                     // km², after that clipping
       const opt = document.createElement('option');
       opt.value = '__place'; opt.textContent = q.get('name') || placeKey;
       $('city').insertBefore(opt, $('city').firstChild);
