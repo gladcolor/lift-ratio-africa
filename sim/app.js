@@ -85,11 +85,14 @@
     return (b.n - b.s) * 111.2 * (b.e - b.w) * 111.2 * Math.cos((b.s + b.n) / 2 * Math.PI / 180);
   }
   // city: the key of an example city when the box is that city's own box, so stored roads can be used
-  function setBox(b, fit, city) {
+  // useOutline: draw the agglomeration's outline (S.outline) and keep habitats inside it, instead of the square
+  function setBox(b, fit, city, useOutline) {
     S.box = b;
     S.boxCity = city || null;
+    S.outlineOn = !!useOutline && !!S.outline;
     boxLayer.clearLayers();
-    L.rectangle([[b.s, b.w], [b.n, b.e]], { color: '#12202a', weight: 1.5, dashArray: '5 4', fill: false, interactive: false }).addTo(boxLayer);
+    if (S.outlineOn) L.polygon(S.outline.map(r => r.map(p => [p.lat, p.lon])), { color: '#12202a', weight: 1.5, dashArray: '5 4', fill: false, interactive: false }).addTo(boxLayer);
+    else L.rectangle([[b.s, b.w], [b.n, b.e]], { color: '#12202a', weight: 1.5, dashArray: '5 4', fill: false, interactive: false }).addTo(boxLayer);
     if (fit) map.fitBounds([[b.s, b.w], [b.n, b.e]], { padding: [20, 20] });
   }
 
@@ -193,11 +196,17 @@
     const P = S.P, rand = F.makeRandom(+$('seed').value || 1);
     const made = F.synthesize({ rand, n: +$('nHabitats').value, graph: S.graph, zeroShare: +$('zeroShare').value, mean: +$('meanCount').value,
                                 k: +$('kShape').value, clustering: +$('clustering').value,
-                                box: { x0: P.x(box.w), x1: P.x(box.e), y0: P.y(box.s), y1: P.y(box.n) } });
+                                box: { x0: P.x(box.w), x1: P.x(box.e), y0: P.y(box.s), y1: P.y(box.n) }, inArea: outlineTest(P) });
     const n = made.x.length;
     S.basis = F.skillBasis(made.count, rand);
     return { n, synthetic: true, id: made.x.map((_, i) => 'D' + String(i + 1).padStart(4, '0')), x: made.x, y: made.y,
              lat: made.y.map(P.lat), lon: made.x.map(P.lon), observed: made.count, score: F.scoresForSkill(made.count, S.basis, +$('skill').value).score };
+  }
+  // habitats only inside the outline, when the outline is shown
+  function outlineTest(P) {
+    if (!S.outlineOn) return null;
+    const rings = S.outline.map(r => r.map(p => [P.x(p.lon), P.y(p.lat)]));
+    return (x, y) => F.insideRings(rings, x, y);
   }
   function uploadData(rows, observed) {
     const P = S.P;
@@ -219,7 +228,8 @@
       let graph = null, why = '';
       if ($('distanceModel').value === 'roads') {
         const area = boxArea(box);
-        if (area > MAX_AREA_KM2) why = `The area covers ${area.toFixed(0)} km², more than the ${MAX_AREA_KM2} km² this tool can route on roads.`;
+        const maxArea = S.outlineOn ? 400 : MAX_AREA_KM2;          // city outlines are clipped to 250 km² when built
+        if (area > maxArea) why = `The area covers ${area.toFixed(0)} km², more than the ${maxArea} km² this tool can route on roads.`;
         else {
           stopPlay();
           setStatus('Loading roads…', { progress: 0 });
@@ -563,15 +573,16 @@
     const H = S.H;
     $('dataTag').textContent = (H.synthetic ? 'Synthetic demo: ' : 'Your list: ') + H.n.toLocaleString('en-US') + ' habitats, ' + (S.graph ? 'road distances' : 'straight-line distances');
     document.querySelector('#strategyChecks input[data-key="street"]').disabled = !S.walk;
-    setStatus(S.note || (S.graph ? `Ready. Roads: ${S.graph.n.toLocaleString('en-US')} road points from OpenStreetMap (${S.roadCache.source}).` : 'Ready.'), { warn: !!S.note });
+    const clipNote = S.outlineOn && S.outlineClipped ? ' This outline is larger than 250 km², so the habitats are placed in its central 250 km².' : '';
+    setStatus(S.note || (S.graph ? `Ready. Roads: ${S.graph.n.toLocaleString('en-US')} road points from OpenStreetMap (${S.roadCache.source}).${clipNote}` : 'Ready.'), { warn: !!S.note });
   }
 
   // ------------------------------------------------------------ controls
   // distribution presets: the zero-inflated negative binomial fitted to each survey (share of habitats that cannot produce,
   // mean count where larvae occur, dispersion k) and the survey's number of habitats
-  const DIST_PRESETS = { jigjiga: { zeroShare: 0.2033, meanCount: 149.65, kShape: 0.8987, nHabitats: 743, clustering: 0.4 },
-                         jigjiga_hot: { zeroShare: 0.2033, meanCount: 149.65, kShape: 0.8987, nHabitats: 743, clustering: 1.0 },
-                         semera: { zeroShare: 0.6455, meanCount: 52.18, kShape: 0.3978, nHabitats: 484, clustering: 0.2 },
+  const DIST_PRESETS = { jigjiga: { zeroShare: 0.2033, meanCount: 149.65, kShape: 0.8987, nHabitats: 743, clustering: 0.1 },
+                         jigjiga_hot: { zeroShare: 0.2033, meanCount: 149.65, kShape: 0.8987, nHabitats: 743, clustering: 0.5 },
+                         semera: { zeroShare: 0.6455, meanCount: 52.18, kShape: 0.3978, nHabitats: 484, clustering: 0.05 },
                          logiya: { zeroShare: 0.8534, meanCount: 44.06, kShape: 0.8811, nHabitats: 176, clustering: 0 } };
   function applyPreset(name) {
     const p = DIST_PRESETS[name];
@@ -581,9 +592,9 @@
     showOutputs();
   }
   $('distPreset').addEventListener('change', () => applyPreset($('distPreset').value));
-  ['zeroShare', 'meanCount', 'kShape', 'nHabitats'].forEach(id => $(id).addEventListener('input', () => { $('distPreset').value = 'custom'; }));
+  ['zeroShare', 'meanCount', 'kShape', 'nHabitats', 'clustering'].forEach(id => $(id).addEventListener('input', () => { $('distPreset').value = 'custom'; }));
   const OUTPUTS = { nHabitats: ['nOut', v => v], zeroShare: ['zeroOut', v => pct(+v, 1)], meanCount: ['meanOut', v => (+v).toFixed(1)], kShape: ['kOut', v => (+v).toFixed(2)],
-    clustering: ['clusterOut', v => (+v === 0 ? 'none' : (+v).toFixed(1))], skill: ['skillOut', v => 'lift-ratio ' + (+v).toFixed(2)], budget: ['budgetOut', v => 'top ' + v + '%'],
+    clustering: ['clusterOut', v => (+v === 0 ? 'none' : (+v).toFixed(2))], skill: ['skillOut', v => 'lift-ratio ' + (+v).toFixed(2)], budget: ['budgetOut', v => 'top ' + v + '%'],
     teams: ['teamsOut', v => v], speed: ['speedOut', v => v + ' km/h'], service: ['serviceOut', v => v + ' min'], hours: ['hoursOut', v => v + ' h'],
     kNear: ['kNearOut', v => v], band: ['bandOut', v => v + ' m'], target: ['targetOut', v => v + '%'] };
   const showOutputs = () => { for (const id in OUTPUTS) $(OUTPUTS[id][0]).textContent = OUTPUTS[id][1]($(id).value); };
@@ -644,8 +655,8 @@
 
   $('city').innerHTML = CITIES.map(c => `<option value="${c.key}">${esc(c.name)}</option>`).join('');
   $('city').addEventListener('change', () => {
-    if ($('city').value === '__place') { const st = window.FRRT_ROADS[S.placeKey]; setBox(st.box, true, null); autoBuild(); return; }
-    S.placeKey = null;
+    // the city of a ?place= link keeps its key, so it can be chosen again later
+    if ($('city').value === '__place') { const st = window.FRRT_ROADS[S.placeKey]; setBox(st.box, true, null, true); autoBuild(); return; }
     const c = CITIES.find(x => x.key === $('city').value); setBox(boxAround(c.lat, c.lon), true, c.key);
     autoBuild();
   });
@@ -691,7 +702,7 @@
   // A synthetic example list in the upload format: made-up habitats in Jigjiga.
   function exampleCsv() {
     const c = CITIES[0], b = boxAround(c.lat, c.lon), P = F.projector(c.lat, c.lon), rand = F.makeRandom(7);
-    const made = F.synthesize({ rand, n: 300, graph: null, zeroShare: 0.2, mean: 150, k: 0.9, clustering: 0.5, box: { x0: P.x(b.w), x1: P.x(b.e), y0: P.y(b.s), y1: P.y(b.n) } });
+    const made = F.synthesize({ rand, n: 300, graph: null, zeroShare: 0.2, mean: 150, k: 0.9, clustering: 0.1, box: { x0: P.x(b.w), x1: P.x(b.e), y0: P.y(b.s), y1: P.y(b.n) } });
     const score = F.scoresForSkill(made.count, F.skillBasis(made.count, rand), 0.35).score;
     return 'id,lat,lon,score,observed\n' + made.x.map((x, i) => `EX${String(i + 1).padStart(3, '0')},${P.lat(made.y[i]).toFixed(6)},${P.lon(x).toFixed(6)},${score[i]},${made.count[i]}`).join('\n') + '\n';
   }
@@ -784,24 +795,37 @@
   preset('n', 'nHabitats'); preset('skill', 'skill');
   if (['pi', 'mu', 'k'].some(x => q.has(x))) { preset('pi', 'zeroShare'); preset('mu', 'meanCount'); preset('k', 'kShape'); $('distPreset').value = 'custom'; showOutputs(); }
   // back to the explorer with the same settings (the explorer passes its own address state)
-  if (q.get('back') && /^[A-Za-z0-9=&._%-]+$/.test(q.get('back'))) $('backLink').href = '../index.html#' + q.get('back');
-  const placeKey = q.get('place');
+  if (q.get('back') && /^[A-Za-z0-9=&._%,:-]+$/.test(q.get('back'))) {          // v2: back to the whole-city tab
+    const back = q.get('back');
+    $('backLink').href = back.startsWith('v2:') ? '../whole_city.html#' + back.slice(3) : '../index.html#' + back;
+  }
+  const agglo = /^[0-9]+$/.test(q.get('agglo') || '') ? q.get('agglo') : null;     // Africapolis agglomeration: outline mode
+  const placeKey = agglo ? 'a' + agglo : q.get('place');
   if (placeKey && /^[A-Za-z0-9_-]+$/.test(placeKey)) {
     const tag = document.createElement('script');
-    tag.src = '../data/roads/' + placeKey + '.js';
+    tag.src = agglo ? (window.ROADS_V2_BASE || '../data/roads_v2/') + agglo + '.js' : '../data/roads/' + placeKey + '.js';
     tag.onload = () => {
       const st = (window.FRRT_ROADS || {})[placeKey];
       if (!st) { setStatus('No stored roads for this city.'); return; }
       S.placeKey = placeKey;
+      S.outline = F.decodeOutline(st);
+      S.outlineClipped = !!st.clipped;                       // outlines over 250 km² are cut to a central square when built
       const opt = document.createElement('option');
       opt.value = '__place'; opt.textContent = q.get('name') || placeKey;
       $('city').insertBefore(opt, $('city').firstChild);
       $('city').value = '__place';
       showOutputs();
-      setBox(st.box, true, null);
+      setBox(st.box, true, null, true);
       if (q.get('auto') !== '0') build('demo');
     };
-    tag.onerror = () => setStatus('The roads of this city could not be loaded.');
+    tag.onerror = () => {
+      const first = CITIES[0];
+      $('city').value = first.key;
+      showOutputs();
+      setBox(boxAround(first.lat, first.lon), true, first.key);
+      setStatus('The roads of that city could not be loaded; showing ' + first.name + ' instead.', { warn: true });
+      if (q.get('auto') !== '0') build('demo');
+    };
     document.head.appendChild(tag);
   } else {
     const first = CITIES.find(c => c.key === q.get('city')) || CITIES[0];

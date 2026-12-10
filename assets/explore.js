@@ -14,7 +14,7 @@
   const PRESET_REF = { jigjiga: 'j', semera: 's', logiya: 'l' };
   const SIM_DIST = { j: 'jigjiga', h: 'jigjiga_hot', s: 'semera', l: 'logiya' };
   const S = { L: 0.35, pi: 0.2033, mu: 149.65, k: 0.8987, n: 743, T: 0.5, metric: 'saving', status: 'all', city: null, ref: 'j', stretch: false };
-  const pct = v => (v * 100).toFixed(0) + '%';
+  const pct = v => (Math.max(0, v) * 100).toFixed(0) + '%';     // shares shown are never negative (Monte Carlo noise near 0)
   const pct1 = v => (v * 100).toFixed(1) + '%';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
   const fmtInt = v => Math.round(v).toLocaleString('en-US');
@@ -206,10 +206,10 @@
                 { x: x(o.randomNeed), series: 2, label: 'random ' + fmtInt(o.randomNeed), row: below ? 2 : -0.6 }];
       })() });
     const nPos = N * o.pPlus;
-    $('tText').textContent = `Averaged over ${bench.R} synthetic surveys of ${fmtInt(N)} habitats made in this browser. ` +
+    $('tText').textContent = `Averaged over ${bench.ok.reduce((a, b) => a + b, 0)} synthetic surveys of ${fmtInt(N)} habitats (those with any larvae) made in this browser. ` +
       `A model with lift-ratio ${S.L.toFixed(2)} reaches ${pct(T)} of the larvae after ${fmtInt(o.modelNeed)} visits instead of ${fmtInt(o.randomNeed)} in random order. ` +
       `On the roads, a priority route keeps about ${pct(o.fbar)} of that lift-ratio and drives a little more per habitat, so the team hours saved (${pct(sv[1])} in the median city) are less than the visits skipped (${pct(o.h0)}). ` +
-      (nPos < 60 ? `With only about ${Math.round(nPos)} habitats holding larvae, single surveys scatter widely around these averages.` : '');
+      (nPos < 60 ? `With only about ${Math.round(nPos)} habitat${Math.round(nPos) === 1 ? '' : 's'} holding larvae, single surveys scatter widely around these averages.` : '');
   }
 
   // ------------------------------------------------------------------ city panel
@@ -271,7 +271,8 @@
     writeHash();
   }
   function simLink(d) {
-    const p = new URLSearchParams({ place: d.main, name: d.name + ', ' + d.country });
+    const ag = (window.V1_AGGLO || {})[d.id];                 // the city's Africapolis outline, if it has one
+    const p = new URLSearchParams(ag ? { agglo: ag, name: d.name + ', ' + d.country } : { place: d.main, name: d.name + ', ' + d.country });
     const name = presetName();
     if (name) p.set('dist', name); else { p.set('pi', S.pi.toFixed(4)); p.set('mu', S.mu.toFixed(2)); p.set('k', S.k.toFixed(4)); p.set('n', String(S.n)); }
     p.set('skill', S.L.toFixed(2));
@@ -291,7 +292,7 @@
       `<dt>Extra driving per habitat on a priority route (median city ${pct(tr[1])})</dt><dd>+${pct(P.travel)}</dd>` +
       `<dt>Route fidelity here at lift-ratio 0.357 (simulated)</dt><dd>${P.fc ? fidelityText(d.id) : 'n/a'}</dd>` +
       `</dl><p style="margin:0 0 6px"><a class="btn primary" href="${esc(simLink(d))}">Simulate these settings on its roads</a></p>` +
-      `<p class="note" style="margin:0 0 14px">The simulator makes new habitats on the roads of this city and plays the field days of each visit plan.</p>` +
+      `<p class="note" style="margin:0 0 14px">The simulator makes new habitats on the roads ${(window.V1_AGGLO || {})[d.id] ? 'inside the built-up outline of the city (Africapolis 2020)' : 'of this city'} and plays the field days of each visit plan.</p>` +
       `<h4 class="sub">Simulated reference: model lift-ratio 0.357</h4>` +
       `<div class="field"><span>Count distribution of the simulated surveys</span><select id="refDesign">${Object.entries(REF).map(([k, v]) => `<option value="${k}"${k === S.ref ? ' selected' : ''}>${v}</option>`).join('')}</select></div>`;
     if (!r) {
@@ -311,7 +312,7 @@
         `<div class="chart-title">Measured lift-ratio in each survey</div><div class="chart-sub">Dashed line: the model's true lift-ratio. The spread is what one field survey of this size would show.</div><div class="chart" id="cHist"></div>`;
       html += `<div class="chart-title">Survey areas (${d.places.length})</div><ul class="places">` +
         d.places.map(p => `<li><b>${esc(p.name || 'unnamed')}</b>, ${esc(PLACE_TYPES[p.type] || p.type)}: window ${p.half_km == null ? 'n/a' : (2 * p.half_km).toFixed(1) + ' km'} wide; ${fmt(p.road_km_per_km2, v => v.toFixed(1))} km of road per km²; ${fmt(p.minutes_between, v => v.toFixed(1))} min between habitats (median)${p.reused_road_points ? '; road points reused' : ''}${p.no_roads ? '; no roads, straight-line travel' : ''}</li>`).join('') +
-        `</ul><p class="note">Dashed squares on the map are the survey areas; the outline is the urban centre. The simulator uses the roads in the central square, up to 5 km wide, of the first area${d.places.length > 1 ? ' (' + esc(d.places[0].name || '') + ')' : ''}.</p>`;
+        `</ul><p class="note">Dashed squares on the map are the survey areas; the outline is the urban centre. ${(window.V1_AGGLO || {})[d.id] ? 'The simulator uses the Africapolis outline of the city.' : 'The simulator uses the roads in the central square, up to 5 km wide, of the first area' + (d.places.length > 1 ? ' (' + esc(d.places[0].name || '') + ')' : '') + '.'}</p>`;
       pane.innerHTML = html;
       const row = (name, color, arr) => ({ name, color, lo: qt(arr, 0.1), mid: qt(arr, 0.5), hi: qt(arr, 0.9) });
       Charts.ranges($('cRanges'), { unit: 'team-days', label: 'Team-days to reach half the larvae by visit plan', rows: [
@@ -351,7 +352,7 @@
     if (name) h.set('dist', name); else { h.set('pi', S.pi.toFixed(4)); h.set('mu', S.mu.toFixed(2)); h.set('k', S.k.toFixed(4)); h.set('n', S.n); }
     h.set('T', S.T.toFixed(2)); h.set('m', S.metric);
     if (S.status !== 'all') h.set('s', S.status);
-    if (S.ref !== 'j') h.set('ref', S.ref);
+    h.set('ref', S.ref);
     if (S.stretch) h.set('stretch', '1');
     return h.toString();
   }
@@ -362,6 +363,7 @@
     if (p) { S.pi = p.pi; S.mu = p.mu; S.k = p.k; S.n = p.n; S.ref = PRESET_REF[h.get('dist')]; }
     const pi = num('pi', 0, 0.95), mu = num('mu', 10, 400), k = num('k', 0.2, 3), n = num('n', 50, 1500), Lv = num('L', 0, 0.6), T = num('T', 0.3, 0.8);
     if (pi != null) S.pi = pi; if (mu != null) S.mu = mu; if (k != null) S.k = k; if (n != null) S.n = Math.round(n); if (Lv != null) S.L = Lv; if (T != null) S.T = T;
+    S.L = Math.round(S.L * 100) / 100; S.T = Math.min(0.8, Math.max(0.3, Math.round(S.T * 20) / 20));   // snap to the slider steps
     if (METRICS[h.get('m')]) S.metric = h.get('m');
     if (['cases', 'free'].includes(h.get('s'))) S.status = h.get('s');
     if (REF[h.get('ref')]) S.ref = h.get('ref');

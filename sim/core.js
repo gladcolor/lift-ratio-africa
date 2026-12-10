@@ -129,11 +129,48 @@
   }
   // Roads stored with the app (roads/<city>.json, written by tools/fetch_city_roads.js) -> ways for buildGraph.
   function unpackRoads(stored) {
+    if (stored.v === 2) {                      // delta-encoded chains; junctions are shared coordinates
+      const ids = new Map(), out = [];
+      for (const w of stored.ways) {
+        let la = stored.o[0], lo = stored.o[1];
+        const nodes = [], geometry = [];
+        for (let i = 0; i < w.d.length; i += 2) {
+          la += w.d[i]; lo += w.d[i + 1];
+          const key = la * 2e7 + lo;
+          let id = ids.get(key);
+          if (id === undefined) { id = ids.size; ids.set(key, id); }
+          nodes.push(id); geometry.push({ lat: la / 1e5, lon: lo / 1e5 });
+        }
+        out.push({ tags: { highway: w.k }, nodes, geometry });
+      }
+      return out;
+    }
     return stored.ways.map(w => {
       const geometry = [];
       for (let i = 0; i < w.g.length; i += 2) geometry.push({ lat: w.g[i], lon: w.g[i + 1] });
       return { tags: { highway: w.k }, nodes: w.n, geometry };
     });
+  }
+  // Outline rings of a v2 road file, as arrays of {lat, lon}.
+  function decodeOutline(stored) {
+    if (!stored || stored.v !== 2 || !stored.outline || !stored.outline.length) return null;
+    return stored.outline.map(r => {
+      let la = stored.o[0], lo = stored.o[1];
+      const ring = [];
+      for (let i = 0; i < r.length; i += 2) { la += r[i]; lo += r[i + 1]; ring.push({ lat: la / 1e5, lon: lo / 1e5 }); }
+      return ring;
+    });
+  }
+  // Even-odd point-in-polygon test on projected rings [[x, y], ...].
+  function insideRings(rings, x, y) {
+    let inside = false;
+    for (const r of rings) {
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+      }
+    }
+    return inside;
   }
   // The reverse: Overpass ways -> a compact form, keeping only roads that the graph uses.
   function packRoads(ways) {
@@ -605,7 +642,7 @@
       const g = o.graph, mid = [];
       for (let e = 0; e < E.a.length; e++) {
         const mx = (g.x[E.a[e]] + g.x[E.b[e]]) / 2, my = (g.y[E.a[e]] + g.y[E.b[e]]) / 2;
-        if (mx >= box.x0 && mx <= box.x1 && my >= box.y0 && my <= box.y1) { picks.push(e); mid.push(density(u(mx), v(my))); }
+        if (mx >= box.x0 && mx <= box.x1 && my >= box.y0 && my <= box.y1 && (!o.inArea || o.inArea(mx, my))) { picks.push(e); mid.push(density(u(mx), v(my))); }
       }
       if (picks.length) {
         // more habitats along small streets, and in some neighborhoods than in others
@@ -633,12 +670,13 @@
         ys.push(clamp(p[1] + normal(rand) * 0.05 * h, box.y0, box.y1));
       }
     }
-    const field = smoothField(rand), z = standardize(xs.map((x, i) => field(u(x), v(ys[i])))), c = o.clustering;
-    const count = xs.map((_, i) => {
-      if (rand() < o.zeroShare) return 0;
-      const mean = o.mean * Math.exp(c * z[i] - c * c / 2);
-      return poisson(rand, gamma(rand, o.k) * mean / o.k);
-    });
+    // Counts come from the zero-inflated negative binomial itself; the smooth field only decides which habitats get
+    // the larger counts: the latent rank is sqrt(c) * field + sqrt(1 - c) * noise (as in the city runs).
+    const field = smoothField(rand), z = standardize(xs.map((x, i) => field(u(x), v(ys[i])))), c = Math.min(1, Math.max(0, o.clustering));
+    const draws = xs.map(() => (rand() < o.zeroShare ? 0 : poisson(rand, gamma(rand, o.k) * o.mean / o.k))).sort((a, b) => a - b);
+    const latent = z.map(zi => Math.sqrt(c) * zi + Math.sqrt(1 - c) * normal(rand));
+    const count = new Array(xs.length);
+    latent.map((_, i) => i).sort((a, b) => latent[a] - latent[b]).forEach((i, r) => { count[i] = draws[r]; });
     return { x: xs, y: ys, count, usedRoads: picks.length > 0 };
   }
 
@@ -732,6 +770,6 @@
     makeRandom, normal, gamma, poisson, rankOrder, coverageCurve, area, idealCurve, liftOfCurve, liftRatio, rankingCurve,
     haversine, projector, buildGraph, snap, makeDijkstra, roadMatrix, updatePoint, straightMatrix,
     simulate, teamZones, streetWalk, simulateStreetSearch, zigzagOrder, coverageByDay, daysToTarget, smoothField, standardize, synthesize, skillBasis, scoresForSkill,
-    parseCsv, readHabitats, CITIES, boxAround, drivable, packRoads, unpackRoads,
+    parseCsv, readHabitats, CITIES, boxAround, drivable, packRoads, unpackRoads, decodeOutline, insideRings,
   };
 });

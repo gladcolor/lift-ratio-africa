@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whole-city surveys</title>
+<meta name="description" content="Synthetic larval habitat surveys over the whole built-up area of 8,986 African towns and cities (Africapolis 2020): set the model's lift-ratio, the larval concentration and the habitat count, and see each city's field time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Lift-ratio in African cities</h1>
+  <nav class="tabs-top" aria-label="Result sets">
+    <a href="index.html">Square survey areas</a>
+    <a href="whole_city.html" aria-current="page">Whole cities</a>
+  </nav>
+  <nav aria-label="Sections">
+    <a href="#findings2">Findings</a>
+    <a href="#explore2">Explore</a>
+    <a href="#methods2">Methods</a>
+    <a class="go" href="sim/index.html">Route simulator</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="findings2">
+  <div class="wrap">
+    <h2>Whole-city surveys: the built-up area of 8,986 African towns and cities</h2>
+    <p>The first results (tab "Square survey areas") placed each synthetic survey in a square window of 3 to 12 km. Here every survey covers the whole built-up area of an agglomeration, as outlined by Africapolis 2020 (OECD/SWAC): 8,986 towns and cities of 10,000 people or more, from towns the size of Logiya to megacities, with 1.6 million synthetic surveys. Each agglomeration has 10 surveys for each of three count distributions (Jigjiga, Semera, Logiya) and two habitat counts: the field survey's count in every city (743, 484 or 176 habitats), or a count that grows with the city's area (11.25 habitats per km², the Jigjiga survey's density if it had covered all of Jijiga; 50 to 3,000 habitats). The findings below are for a model of lift-ratio about 0.35 (0.357 in the runs) and a target of half the larvae.</p>
+    <div id="findingsText" class="cards">
+      <div class="card">
+        <div class="big">25% → 13%</div>
+        <h3>fewer team hours, from small towns to megacities, with the same number of habitats</h3>
+        <p>With 743 habitats in every survey (the Jigjiga count and distribution), a priority route saves 25% of team hours against nearest neighbor in towns of 10,000 to 20,000 people, 22% in towns of 50,000 to 100,000, 19% in cities of up to 1 million and 13% in megacities. The Semera and Logiya distributions save more at every size: 36% and 34% in small towns, 21% and 20% in megacities.</p>
+      </div>
+      <div class="card">
+        <div class="big">16% to 20%</div>
+        <h3>at the same habitat density, city size hardly matters</h3>
+        <p>When the habitat count grows with the city's area, hours saved stay at 19% to 20% from small towns to cities of 1 million (Jigjiga distribution; 30% to 31% for Semera, 31% to 32% for Logiya). They drop only in megacities (16%; 27% and 30%), where the count is capped at 3,000 habitats, about 5 per km² instead of 11.25. The city then explains under 1% of the survey-to-survey variation in hours saved, against 8% with a fixed count. What lowers the saving is spacing: with 743 habitats, nearest-neighbor driving between habitats grows from 0.13 minutes in small towns to 2.5 minutes in megacities (medians), against 10 minutes of work at each habitat, and every detour of a priority route costs more.</p>
+      </div>
+      <div class="card">
+        <div class="big">0.97 → 0.81</div>
+        <h3>of the lift-ratio survives the roads, from small towns to megacities</h3>
+        <p>Route fidelity, the share of the ranking's lift-ratio that the route delivers, is 0.97 in towns of 10,000 to 20,000, 0.92 in cities of 100,000 to 1 million and 0.81 in megacities (743 habitats, Jigjiga). When habitats lie far apart, the route gives up some of the ranking to save driving.</p>
+      </div>
+      <div class="card">
+        <div class="big">2.7×</div>
+        <h3>the nearest-neighbor team hours, when a megacity is worked in strict score order</h3>
+        <p>Ignoring travel costs little in a small town (3% more team hours than nearest neighbor) and a lot in a large one: 56% more in cities of 100,000 to 1 million and 169% more in megacities (743 habitats, Jigjiga). Priority per minute, which weighs score against driving time, was faster than nearest neighbor in 98% of these surveys, and in 93% of the megacity surveys.</p>
+      </div>
+      <div class="card">
+        <div class="big">1 point</div>
+        <h3>below the downtown squares of the first runs</h3>
+        <p>For the 1,604 agglomerations inside the first runs' focus cities (50,000 to 1 million people), whole-city surveys of 743 habitats save 22.3% of team hours, against 23.5% in the square survey areas (Semera 33.3% against 34.3%, Logiya 31.1% against 32.4%; means of city values). The conclusions of the squares hold for whole cities of that size.</p>
+      </div>
+      <div class="card" id="cardPredictor">
+        <div class="big">±2 points</div>
+        <h3>between the explorer and the simulations</h3>
+        <p>Run with its own code at the simulated setting, the explorer's predicted hours saved are within 1.7 points of the simulations on average for every city size, distribution and habitat count. City by city, for megacities surveyed with 3,000 habitats, where each simulated value is precise, they differ by 1.5 to 2.3 points on average. In smaller surveys a city's simulated value is itself uncertain by about 6 points (the two halves of its 10 surveys differ that much), so the prediction is the steadier number.</p>
+      </div>
+    </div>
+    <div class="tablebox"><table class="grid" id="bandTable"></table></div>
+    <p class="note">The table follows the settings of the explorer below: median predicted hours saved by city size.</p>
+  </div>
+</section>
+
+<section class="block" id="explore2">
+  <div class="wrap">
+    <h2>Explore: set the model, the larvae and the habitat count</h2>
+    <p class="lead">Each dot is an agglomeration, sized by population. The explorer predicts each city's field time from its own whole-city simulations, for any setting. Click a city for its numbers and to run the route simulation on its outline.</p>
+    <div class="bench">
+      <aside class="rail" id="rail">
+        <h3 class="rail-h">Settings <span id="busy" class="note" hidden>computing…</span></h3>
+        <div class="field"><span>Start from a surveyed distribution</span>
+          <select id="preset"><option value="jigjiga">Jigjiga survey</option><option value="semera">Semera survey</option><option value="logiya">Logiya survey</option><option value="custom">Custom</option></select></div>
+        <label class="field"><span>Model performance: lift-ratio</span><output id="LOut"></output><input id="L" type="range" min="0" max="0.6" step="0.01" value="0.35"></label>
+        <label class="field"><span>Site concentration: habitats that can produce larvae</span><output id="siteOut"></output><input id="site" type="range" min="0.05" max="1" step="any" value="0.8"></label>
+        <label class="field"><span>Productivity concentration: dispersion k (small k: a few habitats hold most larvae)</span><output id="kOut"></output><input id="k" type="range" min="0.2" max="3" step="any" value="0.9"></label>
+        <label class="field"><span>Target share of larvae</span><output id="TOut"></output><input id="T" type="range" min="0.3" max="0.8" step="0.05" value="0.5"></label>
+        <div class="field"><span>Habitats in each survey</span>
+          <select id="countMode"><option value="density">Scaled with the city's area</option><option value="fixed">The same number in every city</option></select></div>
+        <label class="field" id="densRow"><span>Habitat density (the default assumes the Jigjiga survey covered all of Jijiga)</span><output id="densOut"></output><input id="dens" type="range" min="1" max="60" step="0.25" value="11.25"></label>
+        <label class="field" id="nRow" hidden><span>Habitats in every city</span><output id="nOut"></output><input id="n" type="range" min="50" max="3000" step="1" value="743"></label>
+        <details><summary>Mean count</summary>
+          <label class="field"><span>Mean count where larvae can occur</span><output id="muOut"></output><input id="mu" type="range" min="10" max="400" step="any" value="150"></label>
+        </details>
+        <hr>
+        <div class="field"><span>Color the cities by</span>
+          <select id="metric">
+            <option value="saving">Team hours saved, priority route against nearest neighbor</option>
+            <option value="daysRoute">Team-days to the target, priority route</option>
+            <option value="daysNN">Team-days to the target, nearest neighbor</option>
+            <option value="travel">Extra time per habitat on a priority route</option>
+            <option value="fidelity">Route fidelity</option>
+          </select></div>
+        <div class="field"><span>City size (2020 population)</span></div>
+        <div class="checks-row">
+          <label class="check"><input type="checkbox" data-band="10-20k"> 10-20k</label>
+          <label class="check"><input type="checkbox" data-band="20-50k"> 20-50k</label>
+          <label class="check"><input type="checkbox" data-band="50-100k"> 50-100k</label>
+          <label class="check"><input type="checkbox" data-band="100k-1M"> 100k-1M</label>
+          <label class="check"><input type="checkbox" data-band="1M+"> 1M+</label>
+        </div>
+        <div class="field"><span>Malaria in 2024 (WHO)</span>
+          <select id="status"><option value="all">All</option><option value="cases">Countries with indigenous cases</option><option value="free">Countries without indigenous cases</option></select></div>
+        <label class="check"><input type="checkbox" id="stretch"> Stretch the colors to the cities shown</label>
+        <div class="legend" id="legend"></div>
+        <div class="field searchbox"><span>Find a town or city</span><input id="citySearch" type="search" placeholder="Name or country" autocomplete="off" aria-controls="cityResults"></div>
+        <ul id="cityResults"></ul>
+        <p class="note" id="mapCount"></p>
+        <div id="cityPane" hidden></div>
+      </aside>
+      <div id="map" role="region" aria-label="Map of the agglomerations"></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="methods2">
+  <div class="wrap">
+    <h2>Methods</h2>
+    <div class="methods" id="methodsText">
+      <div>
+        <h3>Agglomerations and survey areas</h3>
+        <p>All 8,999 agglomerations of 10,000 people or more in Africapolis 2020 (OECD/SWAC 2025): continuously built-up areas, outlined from imagery. The survey area is the outline, simplified with a 10 m tolerance, plus 100 m. Megacities (1 million people or more) are included and can be hidden with the city-size filter. Some Africapolis agglomerations are dense rural settlement clusters with large areas. 8,986 agglomerations have results; the other 13 have no mapped roads inside the outline (9), fewer than 50 road points (3), or an empty outline in the Africapolis file (1).</p>
+      </div>
+      <div>
+        <h3>Roads, habitats and counts</h3>
+        <p>Roads from OpenStreetMap (Geofabrik extracts of 21 November 2026) within 1.5 km of the outline, with a speed for each road class. Roads inside the survey area are densified so habitats never share a road point; the habitat pool is drawn without replacement, weighted by road length. Counts and scores are drawn as in the first runs, and each model's score correlation is calibrated for the habitat count, so its lift-ratio averages the intended value (0.354 to 0.358 for the 0.357 models). The fixed count was skipped where too few road points were available (229 of 53,916 combinations of city, distribution and count, all in towns of fewer than 50,000 people); the scaled count reaches its cap of 3,000 habitats in 113 agglomerations.</p>
+      </div>
+      <div>
+        <h3>How the explorer predicts any setting</h3>
+        <p>Nearest-neighbor driving per habitat is each city's travel factor over the square root of the habitat density. A priority route drives a share κ more and keeps a share f of the lift-ratio. Both depend on the lift-ratio, the share of habitats with larvae and the driving time relative to the 10 minutes of work at each habitat; κ is fit separately for each surveyed distribution (interpolated between them for others), with a factor and a lift-ratio slope for each city, all fit on the whole-city runs. The visits skipped come from synthetic surveys made in the browser. Checks of the travel part: with one habitat-count mode left out of the fit, it predicts the simulated hours saved within 0.7 to 1.1 points on average; with the Semera distribution left out and interpolated, within 0.8 points. Lift-ratios below 0.357 were not simulated and are extrapolated. At high lift-ratios the predictor understates the extra driving in megacities: at 0.6, the top of the slider, their savings may be overstated by up to about 4 points.</p>
+      </div>
+      <div>
+        <h3>Data and licenses</h3>
+        <ul>
+          <li>Outlines and populations: OECD/SWAC (2025), Africapolis (database), www.africapolis.org.</li>
+          <li>Roads: © OpenStreetMap contributors, ODbL 1.0, via Geofabrik.</li>
+          <li>Malaria status: WHO Global Health Observatory, indigenous cases 2024.</li>
+          <li>Base map: Esri World Light and Dark Gray Canvas. Map library: Leaflet.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">Synthetic data only: no field records are shown on this site. The three count distributions are summaries fitted to field surveys.</div></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data_v2/agglos.js"></script>
+<script src="data_v2/fit.js"></script>
+<script src="assets/charts.js"></script>
+<script src="assets/theory.js"></script>
+<script src="assets/explore_v2.js"></script>
+</body>
+</html>

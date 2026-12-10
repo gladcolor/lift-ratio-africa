@@ -14,6 +14,10 @@
 <body>
 <header class="top">
   <h1>Lift-ratio in African cities</h1>
+  <nav class="tabs-top" aria-label="Result sets">
+    <a href="index.html" aria-current="page">Square survey areas</a>
+    <a href="whole_city.html">Whole cities</a>
+  </nav>
   <nav aria-label="Sections">
     <a href="#findings">Findings</a>
     <a href="#explore">Explore</a>
@@ -27,23 +31,23 @@
 <section class="hero" id="findings">
   <div class="wrap">
     <h2>What a habitat ranking and a route plan are worth, tested on the real roads of 2,082 African cities</h2>
-    <p>We placed synthetic larval habitats along the OpenStreetMap roads of every African city of 50,000 to 1 million people (2,082 cities by the UN definition, 2,870 survey areas in 55 countries and territories) and made 158,840 synthetic surveys. Larval counts follow the distributions fitted to three field surveys in Ethiopia (Jigjiga, Semera and Logiya). Each survey was ranked by a model of known lift-ratio, about 0.35 (0.357 in the runs; a modest, realistic model) or 0 (no information), and worked under three visit plans: priority per minute of travel, strict score order, and nearest neighbor without scores. In the <a href="#explore">explorer</a> you set the model's lift-ratio and how concentrated the larvae are, and every city's field time is predicted from these runs.</p>
+    <p>We placed synthetic larval habitats along the OpenStreetMap roads of every African city of 50,000 to 1 million people (2,082 cities by the UN definition, 2,870 survey areas in 56 countries and territories) and made 158,840 synthetic surveys. Larval counts follow the distributions fitted to three field surveys in Ethiopia (Jigjiga, Semera and Logiya). Each survey was ranked by a model of known lift-ratio, about 0.35 (0.357 in the runs; a modest, realistic model) or 0 (no information), and worked under three visit plans: priority per minute of travel, strict score order, and nearest neighbor without scores. A third level, 0.70, was run only to learn how driving grows with the lift-ratio. In the <a href="#explore">explorer</a> you set the model's lift-ratio and how concentrated the larvae are, and every city's field time is predicted from these runs.</p>
 
     <div class="cards">
       <div class="card">
         <div class="big">0.97</div>
         <h3>of the lift-ratio survives the road network</h3>
-        <p>A route that follows the scores keeps 97% to 98% of the ranking's lift-ratio. Across 158,840 surveys in 2,870 survey areas, route lift-ratio equals route fidelity times ranking lift-ratio (slope 1.00, R² 0.93). A lift-ratio measured on a list tells you what a route will deliver.</p>
+        <p>A route that follows the scores keeps 97% to 98% of the ranking's lift-ratio. Across 158,840 surveys in 2,870 survey areas, route lift-ratio closely equals route fidelity times ranking lift-ratio (slope 1.00, R² 0.93). A lift-ratio measured on a list tells you what a route will deliver.</p>
       </div>
       <div class="card">
         <div class="big">23%</div>
         <h3>fewer team hours with a modest model</h3>
-        <p>With lift-ratio about 0.35 the priority route reaches half the larvae in 6.2 team-days instead of 8.1 by nearest neighbor (median survey, Jigjiga distribution): 23% fewer team hours over all surveys. The saving is 34% for the Semera distribution and 32% for Logiya. A model does not need to be strong to pay off.</p>
+        <p>With lift-ratio about 0.35 the priority route reaches half the larvae in 6.2 team-days instead of 8.1 by nearest neighbor (medians, Jigjiga distribution): 23% fewer team hours over all surveys. The saving is 34% for the Semera distribution and 32% for Logiya. A model does not need to be strong to pay off.</p>
       </div>
       <div class="card">
         <div class="big">66%</div>
-        <h3>of surveys: strict score order is slower than no model at all</h3>
-        <p>Visiting habitats in score order ignores travel. At lift-ratio about 0.35 it took longer than the nearest-neighbor route in 66% of the Jigjiga-like surveys, while weighing score against driving time (priority per minute) was faster in 98.5%. A model pays only when the route plan uses it well.</p>
+        <h3>of Jigjiga-like surveys: strict score order is slower than no model at all</h3>
+        <p>Visiting habitats in score order ignores travel. At lift-ratio about 0.35 it took longer than the nearest-neighbor route in 66% of the Jigjiga-like surveys (11% more team hours in total), while weighing score against driving time (priority per minute) was faster in 98.5%. With the sparser Semera and Logiya distributions strict order did save time (9% and 13%), but far less than priority per minute (34% and 32%). A model pays off fully only when the route plan weighs it against travel.</p>
       </div>
       <div class="card">
         <div class="big">L × G / 2</div>
@@ -51,21 +55,21 @@
         <p>The average gain of a ranking over random order is L × G / 2, where G is the Gini coefficient of the counts. Sparse, concentrated larvae (Semera, Logiya) leave more to gain. The gain is largest for partial targets: with the Jigjiga distribution and lift-ratio about 0.35, 31% of team hours saved at a 30% target, 23% at 50%, 9% at 80%.</p>
       </div>
       <div class="card">
-        <div class="big">13%</div>
+        <div class="big">4%</div>
         <h3>of the variation in hours saved comes from the city</h3>
-        <p>Road layouts differ a lot, yet differences between survey areas explain only 13% of the variation in hours saved between surveys; city totals run from 19% to 28% (5th to 95th percentile, Jigjiga distribution). Longer drives between habitats lower the saving by about 2 points per standard deviation. The lift-ratio and the count distribution set the result, not the city.</p>
+        <p>Hours saved differ a lot from one synthetic survey to the next, but only about 4% of that variation lies between cities (5% between survey areas; Jigjiga distribution, less for Semera and Logiya). The rest is where habitats and larvae happen to fall. With the same larval distribution and model, 90% of cities expect between about 19% and 25% saved. The extra driving of a priority route is a stable property of each city's roads, but it moves hours saved by only a few points. The lift-ratio and the count distribution set the result, not the city. Over whole built-up areas, from small towns to megacities, the same number of habitats lies farther apart in a larger city, and the saving falls with size (tab <a href="whole_city.html">Whole cities</a>).</p>
       </div>
       <div class="card">
         <div class="big">0.9 / √n</div>
         <h3>small, sparse surveys cannot measure the lift-ratio well</h3>
-        <p>The standard deviation of a measured lift-ratio is about 0.9 over the square root of the number of habitats with larvae: 0.038 for the Jigjiga distribution (about 590 such habitats), 0.076 for Semera (about 150), 0.15 for Logiya (about 25). A random-order test detects a model of about 0.35 in 100%, 96% and 52% of surveys, with 4.7% false alarms at lift-ratio 0.</p>
+        <p>The standard deviation of a measured lift-ratio was 0.038 for the Jigjiga distribution (about 590 habitats with larvae), 0.076 for Semera (about 150) and 0.15 for Logiya (about 25). A rule of thumb, 0.9 over the square root of the number of habitats with larvae, gives 0.037, 0.074 and 0.18. A random-order test detects a model of about 0.35 in 100%, 96% and 52% of surveys, with 4.7% to 4.8% false alarms at lift-ratio 0.</p>
       </div>
     </div>
 
     <div class="parts">
       <div>
         <h3>The lift-ratio</h3>
-        <p>One unit-free number that carries across steps. It predicts habitats saved (through L × G / 2 and the coverage curves), it predicts route performance (times a fidelity near 0.97), and it predicts its own uncertainty (0.9 / √n). The same number means the same thing in Saint-Louis, Kisumu or Bouaké.</p>
+        <p>One unit-free number that carries across steps. It predicts habitats saved (through L × G / 2 and the coverage curves), it predicts route performance (times a fidelity near 0.97), and it predicts its own uncertainty (0.9 / √n). For a given larval distribution, the same lift-ratio buys about the same saving in Saint-Louis, Kisumu or Bouaké.</p>
       </div>
       <div>
         <h3>The predictive model</h3>
@@ -73,14 +77,14 @@
       </div>
       <div>
         <h3>The routing simulation</h3>
-        <p>It turns habitats saved into hours. A priority route drives a little longer per habitat (11.4 against 10.4 minutes, Jigjiga distribution, 50% target), so team hours saved are about 78% of the visits skipped at a 50% target (82% at 30%, 57% at 80%). It also shows that strict score order wastes the model.</p>
+        <p>It turns habitats saved into hours. A priority route drives 1.4 minutes per habitat against 0.4 for nearest neighbor (Jigjiga distribution, 50% target); with 10 minutes of work at each habitat that is 11.4 against 10.4 minutes per habitat, so team hours saved are about 78% of the visits skipped (82% at a 30% target, 57% at 80%). It also shows that strict score order gives away much of the model's value.</p>
       </div>
     </div>
-    <p class="bottom-line">The large-scale conclusion: the field time a model can save is set by three numbers, its lift-ratio, the concentration of the larval counts, and the coverage target. Road networks change the answer by only a few points, so a lift-ratio measured in one city transfers to others with similar larval distributions, as long as the visit plan weighs scores against travel time.</p>
+    <p class="bottom-line">The large-scale conclusion: the field time a model can save is set by three numbers, its lift-ratio, the concentration of the larval counts, and the coverage target. Road networks change the answer by only a few points, so the saving bought by a given lift-ratio carries over between cities with similar larval distributions, as long as the visit plan weighs scores against travel time. Whether a real model keeps its lift-ratio in a new city is a separate question that these simulations do not test.</p>
 
     <div class="tablebox">
       <table class="grid" id="summaryTable">
-        <caption class="note" style="caption-side:bottom;text-align:left;padding:6px 8px">All 2,082 cities pooled; model lift-ratio 0.357 (about 0.35). Team-days are the median team hours to reach half the larvae, divided by 8. Hours saved: total team hours of the priority route against nearest neighbor, over all surveys.</caption>
+        <caption class="note" style="caption-side:bottom;text-align:left;padding:6px 8px">All surveys of the 2,082 cities pooled (cities with more survey areas weigh more); model lift-ratio 0.357 (about 0.35). Team-days are the median team hours to reach half the larvae, divided by 8. Hours saved: total team hours of the priority route against nearest neighbor, over all surveys.</caption>
         <thead><tr><th>Count distribution</th><th>Team-days, nearest neighbor</th><th>Team-days, strict score order</th><th>Team-days, priority route</th><th>Hours saved</th><th>Route fidelity</th><th>SD of measured lift-ratio</th><th>Test detects the ranking</th></tr></thead>
         <tbody>
           <tr><td>Jigjiga</td><td>8.1</td><td>8.4</td><td>6.2</td><td>23%</td><td>0.966</td><td>0.038</td><td>100%</td></tr>
@@ -96,7 +100,7 @@
 <section class="block" id="explore">
   <div class="wrap">
     <h2>Explore: set the model and the larvae, see every city</h2>
-    <p class="lead">Move the sliders: the page makes synthetic surveys with your settings in this browser and predicts each city's field time from the travel measured in the 158,840 synthetic surveys. Each dot is a city, sized by population. Click a city, or search for one, to see its numbers and to run the route simulation on its own roads.</p>
+    <p class="lead">Move the sliders: the page makes synthetic surveys with your settings in this browser and predicts each city's field time from the travel measured in the synthetic surveys. Each dot is a city, sized by population. Click a city, or search for one, to see its numbers and to run the route simulation on its own roads.</p>
     <div class="bench">
       <aside class="rail" id="rail">
         <h3 class="rail-h">Settings</h3>
@@ -182,9 +186,9 @@
       </div>
       <div>
         <h3>Habitats and counts</h3>
-        <p>Habitats sit on road points in the survey area. Counts are drawn from the zero-inflated negative binomial fitted to each field survey, with spatial hot spots from a Gaussian random field. About 14 synthetic surveys per survey area and distribution were drawn.</p>
+        <p>Habitats sit on road points in the survey area. Counts are drawn from the zero-inflated negative binomial fitted to each field survey and handed out by the rank of a Gaussian random field, so larger counts cluster in space (clustering 0.10 for Jigjiga, 0.05 for Semera, none for Logiya, 0.5 for strong hot spots). Each OpenStreetMap city place had 25 synthetic surveys per distribution, every other survey area 10. In 359 survey areas (12.5%) the mapped roads had too few points, so several habitats shared a road point; their savings are slightly optimistic.</p>
         <div class="tablebox"><table class="grid">
-          <thead><tr><th>Distribution</th><th>Habitats</th><th>Cannot produce</th><th>Mean count</th><th>Dispersion k</th></tr></thead>
+          <thead><tr><th>Distribution</th><th>Habitats</th><th>Cannot produce</th><th>Mean count where larvae can occur</th><th>Dispersion k</th></tr></thead>
           <tbody>
             <tr><td>Jigjiga</td><td>743</td><td>20.3%</td><td>149.7</td><td>0.90</td></tr>
             <tr><td>Semera</td><td>484</td><td>64.6%</td><td>52.2</td><td>0.40</td></tr>
@@ -194,21 +198,21 @@
       <div>
         <h3>Models and visit plans</h3>
         <ul>
-          <li>Model scores have a chosen lift-ratio through a Gaussian copula with the counts: 0 and 0.357 in the city runs.</li>
+          <li>Model scores have a chosen lift-ratio through a Gaussian copula with the counts: 0 and 0.357 in the city runs, and 0.70 only to fit how driving grows with the lift-ratio.</li>
           <li>Priority per minute: the next habitat maximizes score per minute of driving and service.</li>
           <li>Strict score order: highest score first, whatever the travel.</li>
           <li>Nearest neighbor: the closest habitat next, without scores.</li>
-          <li>Team-days: team hours to reach the target, divided by 8. Hours saved: total team hours over all surveys, priority route against nearest neighbor. Averages of the per-survey savings, as in the full report, are 1 to 6 points lower for the sparse distributions.</li>
+          <li>Team-days: team hours to reach the target, divided by 8, on a continuous clock (no daily return to base); each habitat takes 10 minutes of work. Hours saved: total team hours over all surveys, priority route against nearest neighbor. Averages of the per-survey savings, as in the full report, are lower: by 0.6 points for Jigjiga, 1.8 for Semera and 6.3 for Logiya.</li>
         </ul>
       </div>
       <div>
         <h3>How the explorer predicts any setting</h3>
-        <p>Team hours saved in a city are <code>1 − (1 − h) × r</code>. The visits skipped, h, come from synthetic surveys made in the browser at the route's lift-ratio (lift-ratio × route fidelity). The extra driving, r, is <code>1 + a × c × L<sup>0.69</sup> × p<sup>−0.35</sup></code>, with p the share of habitats holding larvae, c a constant for the target, and a the city's travel factor (0.63 to 1.33 between the 5th and 95th percentile of cities). Both were fit on the city runs, which also used a lift-ratio of 0.70 to learn how driving grows with the lift-ratio; below 0.357 route fidelity is held at its 0.357 value.</p>
-        <p>Check: with one distribution left out of the fit, the predicted hours saved per city differ from the simulated ones by 0.3 to 1.4 points on average, with a correlation of 0.99 between cities. The browser surveys reproduce the visits skipped in the city runs within about 2 points.</p>
+        <p>Team hours saved in a city are <code>1 − (1 − h) × r</code>. The visits skipped, h, come from synthetic surveys made in the browser at the route's lift-ratio (lift-ratio × route fidelity). The extra driving, r, is <code>1 + a × c × L<sup>0.69</sup> × p<sup>−0.35</sup></code>, with p the share of habitats holding larvae, c a constant for the target, and a the city's travel factor (0.62 to 1.33 between the 5th and 95th percentile of cities). Both were fit on the city runs (119,130 surveys; the strong hot-spot design was left out), which also used a lift-ratio of 0.70 to learn how driving grows with the lift-ratio. Below 0.357 nothing was simulated: route fidelity is held at its 0.357 value and the driving term is extrapolated.</p>
+        <p>Check: the extra driving is a stable property of each city's roads (85% of its variation lies between survey areas). With one distribution left out of the fit and the visits skipped taken from the simulations, the predicted hours saved per city differ from the simulated ones by 0.3 to 1.4 points on average. The visits skipped come from the browser surveys and are the same for every city; they match the pooled city runs within about 1.5 points. A single city's simulated saving carries more noise (10 to 25 surveys) than the differences between cities, so the map shows expected values for each city, not measured ones.</p>
       </div>
       <div>
         <h3>The route simulator</h3>
-        <p>The <a href="sim/index.html">route simulator</a> runs the same steps for one area at a time: it makes habitats on the stored roads of the city you choose, ranks them with a model of the lift-ratio you set, and plays the field days of several visit plans. Its travel model is simpler than the city runs (one driving speed with a detour factor), so its numbers differ a little from the map.</p>
+        <p>The <a href="sim/index.html">route simulator</a> runs the same steps for one area at a time: it makes habitats on the stored roads of the city you choose, ranks them with a model of the lift-ratio you set, and plays the field days of several visit plans. Its travel model is simpler than the city runs (one driving speed on the shortest road path, with no speed per road class), so its numbers differ a little from the map.</p>
       </div>
       <div>
         <h3>Data and licenses</h3>
@@ -229,6 +233,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/cities.js"></script>
 <script src="data/surrogate.js"></script>
+<script src="data/v1_agglo.js"></script>
 <script src="assets/charts.js"></script>
 <script src="assets/theory.js"></script>
 <script src="assets/explore.js"></script>
